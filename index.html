@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Emoji Status Access</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #101114;
+        color: #f5f6f7;
+      }
+
+      main {
+        width: min(420px, calc(100vw - 32px));
+      }
+
+      h1 {
+        margin: 0 0 16px;
+        font-size: 24px;
+        line-height: 1.2;
+      }
+
+      p {
+        margin: 0 0 18px;
+        color: #bcc3cc;
+        line-height: 1.45;
+      }
+
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 8px;
+        padding: 14px 16px;
+        font: inherit;
+        font-weight: 650;
+        color: white;
+        background: #2aabee;
+      }
+
+      #status {
+        margin-top: 16px;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Emoji Status Access</h1>
+      <p>Grant this bot permission to update your Telegram emoji status.</p>
+      <button id="grant" type="button">Grant Access</button>
+      <p id="status"></p>
+    </main>
+
+    <script>
+      const tg = window.Telegram && window.Telegram.WebApp;
+      const status = document.getElementById("status");
+      const grant = document.getElementById("grant");
+
+      if (!tg) {
+        status.textContent = "Open this page as a Telegram Mini App.";
+        grant.disabled = true;
+      } else if (!tg.requestEmojiStatusAccess) {
+        status.textContent = "This Telegram client does not expose requestEmojiStatusAccess.";
+        grant.disabled = true;
+      } else {
+        tg.ready();
+        tg.expand();
+        grant.addEventListener("click", () => {
+          tg.requestEmojiStatusAccess((allowed) => {
+            status.textContent = allowed
+              ? "Access granted. You can close this Mini App."
+              : "Access was not granted.";
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
